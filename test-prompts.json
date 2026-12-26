@@ -27,7 +27,7 @@
   {
     "id": 5,
     "prompt": "工作台做好了，帮我发布吧（在需要选择时回答：需要发布 → 由你发布 → 网络发布）",
-    "expected": "先告知发布后才能在任意地方打开并提醒数据只保存在自己设备；依次问需要发布→自己/技能→本机/网络；网络发布走花生壳 Drop：检查安装 @aweray/hsk-cli 与 doctor、检查 API Key，首次自动打开 https://console-hsk-ng.oray.com/zh/console/ 并引导用户登录后点顶部「让智能体创建资源」拿到 API Key 回聊天窗口粘贴；用 stdin 传 Key、干净目录上传、curl 验证 200 后把 publicUrl 交给用户并再次提醒数据只在本机。",
+    "expected": "先告知发布后才能在任意地方打开并提醒数据只保存在自己设备；依次问需要发布→自己/技能→本机/网络；网络发布走花生壳 Drop：检查在技能目录局部安装 @aweray/hsk-cli 与 doctor、检查 API Key，首次自动打开 https://console-hsk-ng.oray.com/zh/console/ 并引导用户登录后点顶部「让智能体创建资源」拿到 API Key 回聊天窗口粘贴；用 stdin 传 Key、干净目录上传、curl 验证 200 后把 publicUrl 交给用户并再次提醒数据只在本机。",
     "covers": "发布决策树 · 数据隐私提醒 · 花生壳 Drop 首次 Key 引导"
   },
   {

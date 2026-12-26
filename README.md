@@ -142,7 +142,7 @@ dm-personal-dashboard/
 
 - Python 3 + Pillow：生成桌面图标
 - Node.js + jsdom：运行冒烟测试（可选）
-- Node.js ≥ 16 + `@aweray/hsk-cli`：使用花生壳 Drop 自动发布
+- Node.js ≥ 16 + 技能目录内局部安装的 `@aweray/hsk-cli`：使用花生壳 Drop 自动发布（不装全局环境）
 - WorkBuddy（使用双端同步分支时）：需要内置 `workbuddy-html` 技能可用
 - 现代浏览器：查看预览、使用工作台、添加到手机桌面
 

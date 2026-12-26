@@ -1,24 +1,9 @@
 ---
 name: dm-personal-dashboard
 description: >-
-  大鸣个人工作台生成器。通过一场引导式访谈，帮用户（包括完全不懂代码的人）做出一个属于自己的手机端个人工作台——
-  左侧常驻功能栏、右侧卡片流，打开就是今日计划、打卡、记账、体重、日程、单词、树洞等自己每天真正要用的东西，
-  也可以发布上线并添加到手机桌面，像一个 App 一样用；支持引导用户发布（本机发布 / 花生壳 Drop 网络发布）。
-  会自动识别当前宿主 AI 助手：若在 WorkBuddy 中且用户需要双端同步，自动改用 WorkBuddy 资料库 Page + 在线表方案（无需花生壳/域名/Git）；
-  其他宿主仍按原有花生壳 / EdgeOne 方案处理。
-  当用户说"初始化大鸣个人工作台生成器"、"初始化 dm-personal-dashboard"、"我想做一个自己的个人工作台"、
-  "抖音上那种个人工作台我也想要一个"、"把我的日常安排做成一个手机页面"时必须触发；
-  即使用户只是丢来一张别人的工作台截图说"我也想要这种"，也应触发。
-  已有工作台后说"给我的工作台加个XX功能"、"工作台换个配色"、"工作台改一下"时，走迭代流程而不是重新初始化。
-  用户没说"工作台"这个词时，用三个特征判断：①在手机上用 ②每天都会打开 ③装的是用户自己的私人数据
-  （体重、账目、打卡、待办、日记）。三个同时成立就该触发，比如"我想把体重记账待办整理到一个地方、
-  手机上能点开"——这就是工作台，只是用户不知道这个叫法。三个缺任何一个都不要触发。
-  功能只有一个也算——"我老忘记吃药，想每天在手机上勾一下"就是种子需求，别因为"听起来只是个小功能"就不触发。
-  判据是数据属于谁，不是数据存在哪：用户自己的记账 Excel 想做成手机上每天看的页面，是工作台；公司销售数据做报表，不是。
-  不用于：用完就走、不存个人数据的小工具页（抽奖转盘、计算器、放在活动大屏或直播间给别人看的倒计时）、
-  后台管理系统、
-  给团队用的多人协作工具、个人博客/作品集/对外展示的个人官网（那些是给别人看的，不是自己每天用的）、
-  公司或业务数据的报表看板（用 xlsx 之类的技能）、与个人工作台无关的普通 HTML 编码问题。
+  大鸣个人工作台生成器。通过引导式访谈，帮不懂代码的用户做出手机端个人工作台（待办、打卡、记账、体重、日程等卡片），可发布并添加到手机桌面；支持本机/花生壳网络发布；自动识别宿主：WorkBuddy 双端同步走资料库在线表，其他宿主走花生壳或 EdgeOne。
+  触发：用户说“初始化大鸣个人工作台生成器/初始化 dm-personal-dashboard”“我想做一个自己的个人工作台”“想要抖音那种个人工作台”，或发来别人工作台截图说“我也想要这种”；已有工作台说“加个XX功能/换个配色/改一下”时走迭代。
+  没说“工作台”时按三特征判断：①手机上用 ②每天打开 ③存自己的私人数据（体重、账目、打卡、待办、日记）；三者同时成立即触发，只有一个功能也算（如“老忘记吃药，想每天手机上勾一下”）。判据是数据属于谁：自己的记账 Excel 做成手机页面算，公司销售报表不算。不用于：用完即走的小工具页、后台管理系统、团队协作工具、个人博客/作品集/官网、业务报表看板、与个人工作台无关的 HTML 问题。
 ---
 
 # 大鸣个人工作台生成器
@@ -387,11 +372,11 @@ cd "<skill>"; npm install jsdom
 
 - 选「本机发布」→ 按 `deploy-guide.md` §B 在本机打开/起本地服务，提醒数据仍只在本机、出门访问不了、加不了桌面。
 - 选「网络发布」→ **完整执行 `deploy-guide.md` §C 花生壳 Drop 流程**，关键步骤一个都不能漏：
-  1. `node -v` 检查（≥16）→ `npm install -g @aweray/hsk-cli` → `hsk-cli doctor --format json`，缺二进制就 `hsk-cli download --format json`；
-  2. `hsk-cli file-hosting list --format json` 检查本机是否已有 API Key；
+  1. `node -v` 检查（≥16）→ 在技能目录局部安装（不要全局安装）：`cd "<skill>" && npm install --no-save --no-package-lock --no-audit --no-fund @aweray/hsk-cli` → 用本地路径 `"<skill>/node_modules/.bin/hsk-cli" doctor --format json`，缺二进制就 `"<skill>/node_modules/.bin/hsk-cli" download --format json`；下文把 `"<skill>/node_modules/.bin/hsk-cli"` 简写为 `"<hsk>"`；
+  2. `"<hsk>" file-hosting list --format json` 检查本机是否已有 API Key；
   3. **首次没有 Key**：自动打开浏览器 **https://console-hsk-ng.oray.com/zh/console/**，引导用户注册/登录花生壳后，点击页面顶部的 **「让智能体创建资源」** 生成 API Key，并提示用户**回到聊天窗口把 API Key 粘贴发给你**；收到后只通过 stdin 传给 CLI，**不复述完整 Key、不写进任何项目文件**（CLI 会存到 `~/.hsk/api_key.json`，下次自动复用）；
   4. 准备**干净发布目录**（只含 `index.html`、`manifest.json`、`icon.png` 及必要资源；排除 `风格预览.html`、`node_modules`、`工作台配置.md`、`.env`、`.edgeone` 等），确认无敏感信息；
-  5. 首次按 `deploy-guide.md` §C4 建上下文画像（已有 `machine` 字段就跳过），再用 `hsk-cli file-hosting "<发布目录>" --entry-file index.html --api-key-stdin --format json --context ...` 上传；
+  5. 首次按 `deploy-guide.md` §C4 建上下文画像（已有 `machine` 字段就跳过），再用 `"<hsk>" file-hosting "<发布目录>" --entry-file index.html --api-key-stdin --format json --context ...` 上传；
   6. 从返回 JSON 取 `publicUrl`，确认 `success:true`、`claimed:true`、`expireSource:"follow"`；
   7. **`curl` 验证 `publicUrl` 返回 200**，把链接原样发给用户，并再次提醒「数据只在您自己设备里」；
   8. 进入第 9 步教用户加到手机桌面。

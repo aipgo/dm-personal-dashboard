@@ -180,29 +180,31 @@ L0 有数据丢失风险，因为它享受不到"加到主屏幕"的存储保护
 
 ### C1. 环境检查与安装 CLI（只装一次）
 
+> 下文用 `"<hsk>"` 代指技能目录内局部安装的 CLI：`"<skill>/node_modules/.bin/hsk-cli"`（Windows PowerShell 为 `"<skill>\node_modules\.bin\hsk-cli.cmd"`）。**只做技能目录内局部安装，不要全局安装**，避免影响本机全局环境。
+
 1. 检查 Node：
    ```bash
    node -v
    ```
    - 命令不存在或主版本 < 16 → 告诉用户需要先安装 Node.js 18+（[nodejs.org](https://nodejs.org)），或者改用 **§A 用户自己操作**（手动上传不需要装任何东西）。
-2. 安装 CLI：
+2. 局部安装 CLI 到技能目录（不改动 `package.json` / lock 文件）：
    ```bash
-   npm install -g @aweray/hsk-cli
-   hsk-cli --version
+   cd "<skill>" && npm install --no-save --no-package-lock --no-audit --no-fund @aweray/hsk-cli
+   "<skill>/node_modules/.bin/hsk-cli" --version
    ```
 3. 就绪自检：
    ```bash
-   hsk-cli doctor --format json
+   "<hsk>" doctor --format json
    ```
    - stdout 是一行 JSON，`success: true` 才继续；
-   - 若 `binary` 检查失败/提示缺平台二进制 → 执行 `hsk-cli download --format json`，再跑一次 `hsk-cli doctor --format json`；
+   - 若 `binary` 检查失败/提示缺平台二进制 → 执行 `"<hsk>" download --format json`，再跑一次 `"<hsk>" doctor --format json`；
    - 仍失败按输出里的 `fix_hint` / `fix_command` 处理一次，不要死循环。
    - **所有 CLI 命令都带 `--format json`，以 stdout 首行 JSON 为准**（stderr 是过程日志，不是失败）。
 
 ### C2. 检查是否已有 API Key（有就跳过 C3）
 
 ```bash
-hsk-cli file-hosting list --format json
+"<hsk>" file-hosting list --format json
 ```
 
 - 返回 `success: true`（能看到资源列表/`items`）→ 本机 `~/.hsk/api_key.json` 已有可用 Key，**跳过 C3，直接去 C4**；
@@ -241,7 +243,7 @@ hsk-cli file-hosting list --format json
 2. **确认内容不含敏感信息**：通读/搜索待发布文件，确认没有 API Key、手机号、真实个人数据等；正常情况只有空壳界面，`content_sensitivity = non_sensitive`。若发现敏感信息先停下来告诉用户，不要上传。
 3. **建立上下文画像（本机首次用 CLI 时）**：
    - 检查 `~/.hsk/agent-context.json` 是否已有 `machine` 字段；
-   - **没有** → 先跑 `hsk-cli context wizard --format json`，读取 `data.answer_template`，一次性用 stdin 回填（字段示意）：
+   - **没有** → 先跑 `"<hsk>" context wizard --format json`，读取 `data.answer_template`，一次性用 stdin 回填（字段示意）：
      ```json
      {"schema_version":"0.4","answers":[
        {"field":"task_goal","value":"share_file"},
@@ -252,7 +254,7 @@ hsk-cli file-hosting list --format json
        {"field":"content_sensitivity","value":"non_sensitive"}
      ]}
      ```
-     命令：`hsk-cli context wizard --stdin --format json < 答案文件`
+     命令：`"<hsk>" context wizard --stdin --format json < 答案文件`
    - **已有 `machine` 字段** → 不要再跑向导（协议禁止重复向导），直接带 `--context` 上传。
    - `reviewed_files` 必须填真实读过的文件；`content_sensitivity` 依据实际内容填写。
 
@@ -261,7 +263,7 @@ hsk-cli file-hosting list --format json
 **首次（Key 来自用户在聊天里粘贴）**：
 
 ```bash
-printf '%s' "<用户粘贴的API Key>" | hsk-cli file-hosting "<发布目录>" \
+printf '%s' "<用户粘贴的API Key>" | "<hsk>" file-hosting "<发布目录>" \
   --entry-file index.html \
   --api-key-stdin \
   --format json \
@@ -271,10 +273,10 @@ printf '%s' "<用户粘贴的API Key>" | hsk-cli file-hosting "<发布目录>" \
 **Key 已存本机时**（`~/.hsk/api_key.json` 已存在、C2 已通过）：去掉 `printf ... |` 和 `--api-key-stdin`，直接：
 
 ```bash
-hsk-cli file-hosting "<发布目录>" --entry-file index.html --format json
+"<hsk>" file-hosting "<发布目录>" --entry-file index.html --format json
 ```
 
-> PowerShell 下管道写法不同：`"<API Key>" | hsk-cli file-hosting "<发布目录>" --entry-file index.html --api-key-stdin --format json`。
+> PowerShell 下管道写法不同：`"<API Key>" | "<hsk>" file-hosting "<发布目录>" --entry-file index.html --api-key-stdin --format json`。
 
 **解析 stdout JSON（取首行）**：
 
@@ -299,7 +301,7 @@ curl -sL -o /dev/null -w "%{http_code}\n" --max-time 20 "<publicUrl>"
 
 - 期望 `200`；顺手检查 `<publicUrl>/manifest.json`、`<publicUrl>/icon.png` 也返回 `200`，并抓 `<title>` 确认是用户的工作台名；
 - 返回 200 → 进入 C7 交付；
-- 非 200 → 等几秒重试一次；仍失败就把状态如实告诉用户，并提供备用（§A / §L0）；必要时用 `hsk-cli file-hosting list --format json` 查看资源状态。
+- 非 200 → 等几秒重试一次；仍失败就把状态如实告诉用户，并提供备用（§A / §L0）；必要时用 `"<hsk>" file-hosting list --format json` 查看资源状态。
 
 ### C7. 交付链接（必须再次做数据提醒）
 
@@ -315,15 +317,15 @@ curl -sL -o /dev/null -w "%{http_code}\n" --max-time 20 "<publicUrl>"
 
 用户改了工作台想更新线上链接时，用 `file-hosting update` 指定原资源 ID 覆盖更新（**链接不变**）：
 
-1. 先从《工作台配置.md》取「资源 ID」；没有记录就跑 `hsk-cli file-hosting list --format json` 找到对应的 `resourceId`。
+1. 先从《工作台配置.md》取「资源 ID」；没有记录就跑 `"<hsk>" file-hosting list --format json` 找到对应的 `resourceId`。
 2. 按 C4 重新准备**干净发布目录**，把目录内容打包成 zip（入口 `index.html` 要在 zip 根目录）：
    ```bash
    # macOS / Linux（Key 已存本机）
    ZIP="${TMPDIR:-/tmp}/dm_publish.zip"
    cd "<干净发布目录>" && zip -qr "$ZIP" index.html manifest.json icon.png
-   hsk-cli file-hosting update "$ZIP" --resource-id "<resourceId>" --yes --format json
+   "<hsk>" file-hosting update "$ZIP" --resource-id "<resourceId>" --yes --format json
    ```
-   Windows PowerShell：`Compress-Archive -Path * -DestinationPath "$env:TEMP\dm_publish.zip" -Force`，再执行同样的 `hsk-cli file-hosting update ...`。
+   Windows PowerShell：`Compress-Archive -Path * -DestinationPath "$env:TEMP\dm_publish.zip" -Force`，再执行同样的 `"<hsk>" file-hosting update ...`。
 3. 返回 `success:true`、`mode:"update"`。**不要依赖 `host --reuse` 复用链接**——实测它可能新建一个资源、换掉链接；更新已发布资源一律用 `file-hosting update --resource-id`。
 4. 用 `curl` 验证原链接（`https://gicp.fun/s/<slug>` 或返回的 `publicUrl`）返回 200，并检查改动已生效；每次更新同样要再次提醒数据只在本机。
 5. 若 `update` 失败（如资源已删除）→ 重新走 C5 上传，把新链接发给用户并说明旧链接作废。

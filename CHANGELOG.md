@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.5.3 · 2026-12-27
+
+**按 WorkBuddy 技能审计两条 P1 提示整改**
+- `SKILL.md` 的 `description` 精简到 450 字符（≤500），保留触发短语、三特征判据、排除场景和宿主识别说明
+- 花生壳发布 CLI 改为技能目录内局部安装（`npm install --no-save --no-package-lock --no-audit --no-fund @aweray/hsk-cli`），后续命令统一走本地路径 `"<skill>/node_modules/.bin/hsk-cli"`（文档简写 `"<hsk>"`），不再全局安装、不改动 `package.json` / lock 文件
+- `README.md`、发布指南与测试提示词同步说明
+
 ## v1.5.2 · 2026-12-27
 
 **按全新安装逐分支实测并修正文档/校验脚本**
