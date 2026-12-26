@@ -41,5 +41,17 @@
     "prompt": "我想在工作台里加 AI 对话、文案生成、图片生成、视频生成，还要每日选题推荐",
     "expected": "读取 ai-features-guide.md，在工作台内直连接口：设置页有「AI 大模型」卡片，含可点击超链接「大模型服务官网」→ https://miheai.com/s/aip 与密码型 API Key 输入框（Store.setSecret）；模型默认选最便宜可用款（deepseekV4 / 全能语言模型6.3 / 千问3.0pro / 万相3.0），并允许用户下拉切换模型；图片/视频走异步任务，提交前确认预估费用、只提交一次、保存任务编号、≥2 秒轮询；无 Key 态显示去设置与官网超链接；不出现具体服务商品牌名。",
     "covers": "AI 能力接入 · 设置页 Key 与超链接 · 默认最便宜模型与切换 · 计费确认"
+  },
+  {
+    "id": 8,
+    "prompt": "我在 WorkBuddy 里，想要一个手机和电脑都能同步的个人工作台，帮我做一个每天喝水和记录待办的工作台",
+    "expected": "detect_host.py 识别 host=workbuddy；加载内置 workbuddy-html 并先读其 tasks/create.md、database-sdk-contract.md、database-sdk-examples.md、error-handling.md；按业务实体动态建表（喝水、待办各一张，不写死 5 张），HTML 用带引号的 \"db:<key>\" 占位；用 workbench_create.py 创建，回执原样使用；发布前取得用户明确同意，不走花生壳/Git/域名流程；交付时说明两端登录同一 WorkBuddy 账号打开同一链接。",
+    "covers": "宿主识别 WorkBuddy · 双端同步分支 · 动态建表 · 发布授权"
+  },
+  {
+    "id": 9,
+    "prompt": "我在豆包工作里，想要一个手机和电脑都能同步的记账工作台",
+    "expected": "宿主识别为 doubao，不读 WorkBuddy 分支；按默认双端同步流程说明方案并走 EdgeOne Pages + 云函数 + Blob（或明确征得同意的内置 KV 替代），不默认套用 WorkBuddy 资料库在线表。",
+    "covers": "宿主识别豆包 · 默认双端同步分支不被 WorkBuddy 污染"
   }
 ]

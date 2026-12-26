@@ -193,7 +193,8 @@ def check_sync(d, html):
     fn = os.path.join(d, "edge-functions", "api", "sync.js")
     has_fn = os.path.exists(fn)
     has_front = "const Sync" in html
-    has_card = "syncCard" in html
+    # 看真实 DOM 元素，不要被 Settings.renderSync 里的 getElementById('syncCard') 误导
+    has_card = re.search(r'id\s*=\s*["\']syncCard["\']', html) is not None
 
     if os.path.exists(os.path.join(d, "functions")):
         err("目录名叫 functions", "EdgeOne Pages 要求的是 edge-functions/，叫 functions/ 路由不会生效")

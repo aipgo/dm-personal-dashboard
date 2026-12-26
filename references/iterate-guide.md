@@ -2,6 +2,10 @@
 
 用户已经有工作台了，来改东西。**不要重新走初始化流程。**
 
+> **先看《工作台配置.md》的「运行环境与同步」：**
+> - 写着 **WorkBuddy（资料库 Page + 在线表）** → 不要按下面的「改 index.html + 重新上传花生壳」流程；按 `SKILL.md`「宿主为 WorkBuddy 时」执行，用 WorkBuddy `workbuddy-html` 的 `workbench_edit.py` / 带 `source:{node_id, base_version}` 的升级流程改同一个 Page，保留在线表与数据；不要重新 create 新页面，也不要要求用户重传花生壳或做本地验收脚本。
+> - 其他情况 → 按下面原流程迭代。
+
 ## 怎么判断是迭代
 
 目录里有 `工作台配置.md` → 迭代。

@@ -1,5 +1,34 @@
 # 更新日志
 
+## v1.5.2 · 2026-12-27
+
+**按全新安装逐分支实测并修正文档/校验脚本**
+- `validate_dashboard.py`：同步卡片检测改为匹配真实 `id="syncCard"` DOM 元素，不再被单设备残留的 `Settings.renderSync` 字符串误报
+- `SKILL.md` / `build-guide.md`：单设备删除清单补齐 `Settings` 的 `enableSync / changePass / renderSync` 与 `this.renderSync()`；JS 插入锚点改为实际存在的 `App.init();`（原 `/* ==== 功能：设置 START ==== */` 在骨架中不存在）
+- WorkBuddy 分支：删除过时的 `kind=web` 与 `node.url` 字段，改为回执里的 `url` / `page.url`；`onUpdated` 自查改为按 `databaseIds` 过滤；AI Key 按 `workbuddy-html` 规范处理，不写进源码/在线表/公开页/聊天，官方不支持安全存储就如实说明
+- 修正 `iterate-guide.md` 的 `workbench-html` 笔误、`sync-guide.md` 遗留的 KV/A 方案话术；文档工具名改为当前环境可用的文件呈现/生图工具，去掉私有人设称呼
+- `README.md` 补充 WorkBuddy 安装方式与双端同步数据隐私例外；`.gitignore` 忽略本地 `.hsk/` 发布缓存
+- 实测覆盖：全新副本安装、宿主识别 7 组场景、单设备/EdgeOne 双端/联网工作台静态检查与冒烟、同步后端 mock 合并/改密、迭代加功能、WorkBuddy 官方 `workbench_create.py --dry-run`
+
+## v1.5.1 · 2026-12-27
+
+**精简 WorkBuddy 分支：委托内置 `workbuddy-html`，不重复抄宿主文档**
+- `SKILL.md` 新增「宿主为 WorkBuddy 时（双端同步分支）」：只保留执行顺序（加载 `workbuddy-html` → 先读它的 `tasks/create.md`、`database/database-sdk-contract.md`、`frontend/database-sdk-examples.md`、`error-handling.md` → 用 `workbench_create.py` / `workbench_publish.py` / `workbench_edit.py`）、发布授权与交付前自查清单；并保留「不要写进本技能的内容」防止后续把 SDK 细节再抄回来
+- 明确 `workbuddy-html` 不可用时停下来告诉用户缺能力，不用 `library` 兜底，也不拿存量 HTML / localStorage 硬凑
+- 删除 `references/workbuddy-sync-guide.md`（原 7 章长指南）与 `assets/workbuddy-skeleton/index.html`（自造固定列模板），避免与宿主 SDK 规范重复/冲突
+- `references/interview-guide.md`、`sync-guide.md`、`deploy-guide.md`、`iterate-guide.md`、`README.md` 改为指向 `SKILL.md` 的短分支
+- 宿主识别脚本 `scripts/detect_host.py`、单设备与豆包/其他宿主流程保持不变
+
+## v1.5.0 · 2026-12-27
+
+**新增宿主识别 + WorkBuddy 双端同步分支**
+- 新增 `scripts/detect_host.py`：按技能安装路径、进程链、环境变量名、当前目录综合识别 WorkBuddy / 豆包工作 / 其他，不因本机同时安装两个宿主而误判
+- 新增 `references/workbuddy-sync-guide.md`：WorkBuddy 资料库 Page + CSV 在线表方案；表数量按业务实体动态生成（不写死 5 张）；`"db:<key>"` 占位 + `workbench_create.py` 创建并回填真实 databaseId；分页 `startCursor` / `onUpdated` 防抖 / 登录态与发布授权 / 配额与坑点
+- 新增 `assets/workbuddy-skeleton/index.html`：可直接运行的 WorkBuddy 云端工作台模板（`Cloud` 适配 `window.__SMART_PAGE__.database`、`Store` 保持原接口、按条写入、250ms 防抖串行队列、300ms `onUpdated` 刷新、本地预览降级、手动备份）；已通过 WorkBuddy 官方 `lint_database_sdk_usage.py` 校验，并在 jsdom 模拟云表中验证双端新增/修改/删除与刷新
+- `SKILL.md`：第 0 步识别宿主；第 1 步 Q4 按宿主分流；第 6/7/8-9/10 步增加 WorkBuddy 分支；红线补充「WorkBuddy 分支不走向导 / 不写死表数 / 手不拼链接 / 不擅自 publish」
+- `interview-guide.md`、`sync-guide.md`、`deploy-guide.md`、`assets/配置模板.md`、`README.md` 同步说明与分支提示
+- 单设备与豆包/其他宿主流程保持不变
+
 ## v1.4.0 · 2026-12-22
 
 **新增 AI 能力接入规范 `references/ai-features-guide.md`**
